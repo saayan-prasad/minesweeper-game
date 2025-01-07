@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame } from '../src/game.js';
+import { createGame, layMines, neighbours, placeMines } from '../src/game.js';
+
+// A predictable stand-in for Math.random, so tests can repeat the same "random" boards.
+function seededRandom(seed) {
+  return () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+}
 
 test('a new game has a hidden square for every position and no mines yet', () => {
   const game = createGame(9, 6, 10);
@@ -8,4 +16,39 @@ test('a new game has a hidden square for every position and no mines yet', () =>
   assert.ok(game.cells.every((cell) => !cell.mine && !cell.revealed && !cell.flagged));
   assert.equal(game.mineCount, 10);
   assert.equal(game.state, 'ready');
+});
+
+test('corner, edge and middle squares have 3, 5 and 8 neighbours', () => {
+  const game = createGame(5, 5, 1);
+  assert.deepEqual(neighbours(game, 0), [1, 5, 6]);
+  assert.equal(neighbours(game, 2).length, 5);
+  assert.deepEqual(neighbours(game, 12), [6, 7, 8, 11, 13, 16, 17, 18]);
+});
+
+test('layMines puts mines on exactly the given squares', () => {
+  const game = layMines(createGame(5, 5, 2), [3, 20]);
+  assert.deepEqual(game.cells.flatMap((cell, index) => (cell.mine ? [index] : [])), [3, 20]);
+});
+
+test('random mines are the right number and never touch the first click', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const width = 9;
+    const first = seed % 81;
+    const game = placeMines(createGame(width, 9, 10), first, seededRandom(seed));
+    const mines = game.cells.filter((cell) => cell.mine).length;
+    assert.equal(mines, 10);
+    for (const index of [first, ...neighbours(game, first)]) assert.equal(game.cells[index].mine, false);
+  }
+});
+
+test('the same random numbers give the same board', () => {
+  const a = placeMines(createGame(9, 9, 10), 40, seededRandom(7));
+  const b = placeMines(createGame(9, 9, 10), 40, seededRandom(7));
+  assert.deepEqual(a.cells, b.cells);
+});
+
+test('a board can be packed with mines everywhere except the safe area', () => {
+  const game = placeMines(createGame(5, 5, 16), 12, seededRandom(3));
+  assert.equal(game.cells.filter((cell) => cell.mine).length, 16);
+  assert.throws(() => placeMines(createGame(5, 5, 17), 12, seededRandom(3)), RangeError);
 });
