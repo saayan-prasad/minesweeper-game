@@ -5,7 +5,9 @@
 //   mineCount:     how many mines it hides
 //   cells:         width * height squares, row by row, each
 //                  { mine, adjacent, revealed, flagged }
-//   state:         'ready' until the first square is revealed
+//   state:         'ready' until the first square is revealed (that is when the
+//                  mines are laid), then 'playing', or 'lost' once a mine is hit
+//   exploded:      index of the mine that was hit, or null
 export function createGame(width, height, mineCount) {
   const cells = Array.from({ length: width * height }, () => ({
     mine: false,
@@ -13,7 +15,7 @@ export function createGame(width, height, mineCount) {
     revealed: false,
     flagged: false,
   }));
-  return { width, height, mineCount, cells, state: 'ready' };
+  return { width, height, mineCount, cells, state: 'ready', exploded: null };
 }
 
 // The up to eight squares touching the square at `index`.
@@ -57,4 +59,29 @@ export function placeMines(game, firstIndex, random = Math.random) {
     [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
   }
   return layMines(game, candidates.slice(0, game.mineCount));
+}
+
+function isOver(game) {
+  return game.state === 'lost';
+}
+
+// Reveals the square at `index`. The first reveal of a game lays the mines.
+// Flagged and already revealed squares are left alone.
+export function reveal(game, index, random = Math.random) {
+  const cell = game.cells[index];
+  if (isOver(game) || cell.revealed || cell.flagged) return game;
+  if (game.state === 'ready') game = { ...placeMines(game, index, random), state: 'playing' };
+  return openSquares(game, [index]);
+}
+
+// Opens the given squares. Hitting a mine loses the game.
+function openSquares(game, indexes) {
+  const cells = game.cells.map((cell) => ({ ...cell }));
+  for (const index of indexes) {
+    const cell = cells[index];
+    if (cell.revealed || cell.flagged) continue;
+    cell.revealed = true;
+    if (cell.mine) return { ...game, cells, state: 'lost', exploded: index };
+  }
+  return { ...game, cells };
 }

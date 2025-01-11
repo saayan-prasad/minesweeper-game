@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, layMines, neighbours, placeMines } from '../src/game.js';
+import { createGame, layMines, neighbours, placeMines, reveal } from '../src/game.js';
 
 // Builds a game in play from strings, one per row: * = mine, . = safe square.
 function gameFrom(rows) {
@@ -80,4 +80,37 @@ test('every square counts the mines around it', () => {
     '1***1',
     '12321',
   ]);
+});
+
+test('the first reveal lays the mines and is always safe', () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const game = reveal(createGame(9, 9, 10), 40, seededRandom(seed));
+    assert.equal(game.state, 'playing');
+    assert.equal(game.cells.filter((cell) => cell.mine).length, 10);
+    assert.equal(game.cells[40].revealed, true);
+  }
+});
+
+test('revealing a numbered square shows just that square', () => {
+  const game = reveal(gameFrom(['*....', '.....', '.....', '.....', '....*']), 1);
+  assert.equal(game.cells[1].revealed, true);
+  assert.equal(game.cells.filter((cell) => cell.revealed).length, 1);
+  assert.equal(game.state, 'playing');
+});
+
+test('revealing a mine loses', () => {
+  const game = reveal(gameFrom(['*....', '.....', '.....', '.....', '....*']), 0);
+  assert.equal(game.state, 'lost');
+  assert.equal(game.exploded, 0);
+});
+
+test('nothing more can be revealed once the game is lost', () => {
+  const lost = reveal(gameFrom(['*....', '.....', '.....', '.....', '....*']), 0);
+  assert.equal(reveal(lost, 1), lost);
+});
+
+test('revealing leaves the original game unchanged', () => {
+  const before = gameFrom(['*....', '.....', '.....', '.....', '....*']);
+  reveal(before, 1);
+  assert.equal(before.cells[1].revealed, false);
 });
