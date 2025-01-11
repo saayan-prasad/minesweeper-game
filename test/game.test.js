@@ -2,6 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, layMines, neighbours, placeMines } from '../src/game.js';
 
+// Builds a game in play from strings, one per row: * = mine, . = safe square.
+function gameFrom(rows) {
+  const mines = [...rows.join('')].flatMap((ch, index) => (ch === '*' ? [index] : []));
+  return { ...layMines(createGame(rows[0].length, rows.length, mines.length), mines), state: 'playing' };
+}
+
+// Each square's count as a row of digits, with * for mines.
+function counts(game) {
+  const symbols = game.cells.map((cell) => (cell.mine ? '*' : String(cell.adjacent)));
+  return Array.from({ length: game.height }, (_, row) => symbols.slice(row * game.width, (row + 1) * game.width).join(''));
+}
+
 // A predictable stand-in for Math.random, so tests can repeat the same "random" boards.
 function seededRandom(seed) {
   return () => {
@@ -51,4 +63,21 @@ test('a board can be packed with mines everywhere except the safe area', () => {
   const game = placeMines(createGame(5, 5, 16), 12, seededRandom(3));
   assert.equal(game.cells.filter((cell) => cell.mine).length, 16);
   assert.throws(() => placeMines(createGame(5, 5, 17), 12, seededRandom(3)), RangeError);
+});
+
+test('every square counts the mines around it', () => {
+  const game = gameFrom([
+    '*....',
+    '.....',
+    '..*..',
+    '.***.',
+    '.....',
+  ]);
+  assert.deepEqual(counts(game), [
+    '*1000',
+    '12110',
+    '13*31',
+    '1***1',
+    '12321',
+  ]);
 });

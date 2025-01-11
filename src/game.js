@@ -32,10 +32,14 @@ export function neighbours(game, index) {
   return result;
 }
 
-// Puts mines on exactly the given squares.
+// Puts mines on exactly the given squares and counts, for every square,
+// how many of its neighbours are mines.
 export function layMines(game, mineIndexes) {
   const cells = game.cells.map((cell) => ({ ...cell, mine: false }));
   for (const index of mineIndexes) cells[index].mine = true;
+  cells.forEach((cell, index) => {
+    cell.adjacent = neighbours(game, index).filter((n) => cells[n].mine).length;
+  });
   return { ...game, cells };
 }
 
