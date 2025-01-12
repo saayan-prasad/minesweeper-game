@@ -74,14 +74,18 @@ export function reveal(game, index, random = Math.random) {
   return openSquares(game, [index]);
 }
 
-// Opens the given squares. Hitting a mine loses the game.
+// Opens the given squares. A square with no mines around it also opens its
+// neighbours, so whole empty areas open at once. Hitting a mine loses the game.
 function openSquares(game, indexes) {
   const cells = game.cells.map((cell) => ({ ...cell }));
-  for (const index of indexes) {
+  const toOpen = [...indexes];
+  while (toOpen.length > 0) {
+    const index = toOpen.pop();
     const cell = cells[index];
     if (cell.revealed || cell.flagged) continue;
     cell.revealed = true;
     if (cell.mine) return { ...game, cells, state: 'lost', exploded: index };
+    if (cell.adjacent === 0) toOpen.push(...neighbours(game, index));
   }
   return { ...game, cells };
 }

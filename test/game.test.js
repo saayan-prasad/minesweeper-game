@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, layMines, neighbours, placeMines, reveal } from '../src/game.js';
 
+// Which squares are revealed, as rows of 'o' (open) and '.' (hidden).
+function opened(game) {
+  const symbols = game.cells.map((cell) => (cell.revealed ? 'o' : '.'));
+  return Array.from({ length: game.height }, (_, row) => symbols.slice(row * game.width, (row + 1) * game.width).join(''));
+}
+
 // Builds a game in play from strings, one per row: * = mine, . = safe square.
 function gameFrom(rows) {
   const mines = [...rows.join('')].flatMap((ch, index) => (ch === '*' ? [index] : []));
@@ -113,4 +119,21 @@ test('revealing leaves the original game unchanged', () => {
   const before = gameFrom(['*....', '.....', '.....', '.....', '....*']);
   reveal(before, 1);
   assert.equal(before.cells[1].revealed, false);
+});
+
+test('revealing a square with no mines around it opens the whole empty area', () => {
+  const game = reveal(gameFrom([
+    '.....',
+    '.....',
+    '...**',
+    '...*.',
+    '...*.',
+  ]), 0);
+  assert.deepEqual(opened(game), [
+    'ooooo',
+    'ooooo',
+    'ooo..',
+    'ooo..',
+    'ooo..',
+  ]);
 });
