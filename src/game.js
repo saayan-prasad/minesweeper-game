@@ -89,3 +89,13 @@ function openSquares(game, indexes) {
   }
   return { ...game, cells };
 }
+
+// Puts a flag on a hidden square, or takes it off again. Flags mark suspected
+// mines, and a flagged square cannot be revealed until the flag is removed.
+export function toggleFlag(game, index) {
+  const cell = game.cells[index];
+  if (isOver(game) || cell.revealed) return game;
+  const cells = game.cells.slice();
+  cells[index] = { ...cell, flagged: !cell.flagged };
+  return { ...game, cells };
+}

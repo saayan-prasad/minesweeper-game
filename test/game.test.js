@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, layMines, neighbours, placeMines, reveal } from '../src/game.js';
+import { createGame, layMines, neighbours, placeMines, reveal, toggleFlag } from '../src/game.js';
 
 // Which squares are revealed, as rows of 'o' (open) and '.' (hidden).
 function opened(game) {
@@ -136,4 +136,37 @@ test('revealing a square with no mines around it opens the whole empty area', ()
     'ooo..',
     'ooo..',
   ]);
+});
+
+const TWO_CORNERS = ['*....', '.....', '.....', '.....', '....*'];
+
+test('a flag goes on and comes off again', () => {
+  const flagged = toggleFlag(gameFrom(TWO_CORNERS), 0);
+  assert.equal(flagged.cells[0].flagged, true);
+  assert.equal(toggleFlag(flagged, 0).cells[0].flagged, false);
+});
+
+test('a flagged square cannot be revealed', () => {
+  const flagged = toggleFlag(gameFrom(TWO_CORNERS), 0);
+  const game = reveal(flagged, 0);
+  assert.equal(game.state, 'playing');
+  assert.equal(game.cells[0].revealed, false);
+});
+
+test('flags can be placed before the first click without laying the mines', () => {
+  const game = toggleFlag(createGame(9, 9, 10), 4);
+  assert.equal(game.state, 'ready');
+  assert.equal(reveal(game, 4), game);
+});
+
+test('revealed squares cannot be flagged', () => {
+  const game = reveal(gameFrom(TWO_CORNERS), 1);
+  assert.equal(toggleFlag(game, 1).cells[1].flagged, false);
+});
+
+test('an empty area opening around a flag leaves the flag alone', () => {
+  const game = reveal(toggleFlag(gameFrom(['.....', '.....', '.....', '.....', '....*']), 2), 0);
+  assert.equal(game.cells[2].flagged, true);
+  assert.equal(game.cells[2].revealed, false);
+  assert.equal(game.cells[3].revealed, true);
 });
