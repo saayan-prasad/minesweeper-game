@@ -170,3 +170,24 @@ test('an empty area opening around a flag leaves the flag alone', () => {
   assert.equal(game.cells[2].revealed, false);
   assert.equal(game.cells[3].revealed, true);
 });
+
+test('revealing every safe square wins', () => {
+  let game = gameFrom(['*....', '.....', '.....', '.....', '.....']);
+  game = reveal(game, 1);
+  game = reveal(game, 5);
+  assert.equal(game.state, 'playing');
+  game = reveal(game, 24); // opens everything else
+  assert.equal(game.state, 'won');
+});
+
+test('flags are not needed to win', () => {
+  const game = reveal(gameFrom(['.....', '.....', '.....', '.....', '....*']), 0);
+  assert.equal(game.state, 'won');
+  assert.equal(game.cells[24].flagged, false);
+});
+
+test('nothing changes after a win', () => {
+  const won = reveal(gameFrom(['.....', '.....', '.....', '.....', '....*']), 0);
+  assert.equal(toggleFlag(won, 24), won);
+  assert.equal(reveal(won, 24), won);
+});

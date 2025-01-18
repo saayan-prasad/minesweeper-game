@@ -6,7 +6,8 @@
 //   cells:         width * height squares, row by row, each
 //                  { mine, adjacent, revealed, flagged }
 //   state:         'ready' until the first square is revealed (that is when the
-//                  mines are laid), then 'playing', or 'lost' once a mine is hit
+//                  mines are laid), then 'playing', and finally 'won' once every
+//                  safe square is revealed or 'lost' once a mine is hit
 //   exploded:      index of the mine that was hit, or null
 export function createGame(width, height, mineCount) {
   const cells = Array.from({ length: width * height }, () => ({
@@ -62,7 +63,7 @@ export function placeMines(game, firstIndex, random = Math.random) {
 }
 
 function isOver(game) {
-  return game.state === 'lost';
+  return game.state === 'won' || game.state === 'lost';
 }
 
 // Reveals the square at `index`. The first reveal of a game lays the mines.
@@ -71,7 +72,14 @@ export function reveal(game, index, random = Math.random) {
   const cell = game.cells[index];
   if (isOver(game) || cell.revealed || cell.flagged) return game;
   if (game.state === 'ready') game = { ...placeMines(game, index, random), state: 'playing' };
-  return openSquares(game, [index]);
+  return checkForWin(openSquares(game, [index]));
+}
+
+// The game is won when the only hidden squares left are the mines.
+function checkForWin(game) {
+  if (game.state !== 'playing') return game;
+  const hidden = game.cells.filter((cell) => !cell.revealed).length;
+  return hidden === game.mineCount ? { ...game, state: 'won' } : game;
 }
 
 // Opens the given squares. A square with no mines around it also opens its
