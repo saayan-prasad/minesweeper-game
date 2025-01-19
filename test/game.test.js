@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, layMines, neighbours, placeMines, reveal, toggleFlag } from '../src/game.js';
+import { chord, createGame, layMines, neighbours, placeMines, reveal, toggleFlag } from '../src/game.js';
 
 // Which squares are revealed, as rows of 'o' (open) and '.' (hidden).
 function opened(game) {
@@ -190,4 +190,37 @@ test('nothing changes after a win', () => {
   const won = reveal(gameFrom(['.....', '.....', '.....', '.....', '....*']), 0);
   assert.equal(toggleFlag(won, 24), won);
   assert.equal(reveal(won, 24), won);
+});
+
+// The 2 at row 1, column 1 touches the mines at row 0, columns 0 and 2.
+const CHORD = ['*.*..', '.....', '.....', '.....', '.....'];
+
+test('chording a number with all its flags placed reveals its other neighbours', () => {
+  let game = reveal(gameFrom(CHORD), 6);
+  game = toggleFlag(toggleFlag(game, 0), 2);
+  game = chord(game, 6);
+  assert.equal(game.state, 'won');
+  assert.equal(game.cells[1].revealed, true);
+  assert.equal(game.cells[0].revealed, false);
+});
+
+test('chording does nothing until the right number of flags is placed', () => {
+  let game = reveal(gameFrom(CHORD), 6);
+  game = toggleFlag(game, 0);
+  assert.equal(chord(game, 6), game);
+});
+
+test('chording with a wrong flag sets off the mine it missed', () => {
+  let game = reveal(gameFrom(CHORD), 6);
+  game = toggleFlag(toggleFlag(game, 0), 1);
+  game = chord(game, 6);
+  assert.equal(game.state, 'lost');
+  assert.equal(game.exploded, 2);
+});
+
+test('chording a hidden or empty square does nothing', () => {
+  const game = reveal(gameFrom(CHORD), 6);
+  assert.equal(chord(game, 7), game);
+  const opened = reveal(game, 24);
+  assert.equal(chord(opened, 24), opened);
 });

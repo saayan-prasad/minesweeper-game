@@ -75,6 +75,17 @@ export function reveal(game, index, random = Math.random) {
   return checkForWin(openSquares(game, [index]));
 }
 
+// Clicking a revealed number whose mines are all flagged reveals the rest of
+// its neighbours in one go. A wrong flag means one of them is a mine.
+export function chord(game, index) {
+  const cell = game.cells[index];
+  if (game.state !== 'playing' || !cell.revealed || cell.adjacent === 0) return game;
+  const around = neighbours(game, index);
+  const flags = around.filter((n) => game.cells[n].flagged).length;
+  if (flags !== cell.adjacent) return game;
+  return checkForWin(openSquares(game, around));
+}
+
 // The game is won when the only hidden squares left are the mines.
 function checkForWin(game) {
   if (game.state !== 'playing') return game;
