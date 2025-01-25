@@ -4,6 +4,10 @@
   --text: #e8ecf3;
   --muted: #9aa5b8;
   --accent: #f2c14e;
+  --grid: #141a26;
+  --hidden: #55668a;
+  --hidden-hover: #6578a0;
+  --open: #2b3448;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -32,4 +36,45 @@ h1 {
   margin: 0;
   font-size: 1.6rem;
   letter-spacing: 0.02em;
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+}
+
+/* Big boards scroll sideways on narrow screens instead of shrinking to nothing. */
+.board-wrap {
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+}
+
+.board {
+  /* Squares shrink to fit the screen, but stay big enough to tap. */
+  --size: clamp(24px, calc((100vw - 24px) / var(--cols) - 2px), 34px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--size));
+  gap: 2px;
+  width: max-content;
+  padding: 2px;
+  background: var(--grid);
+  border-radius: 6px;
+}
+
+.square {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  aspect-ratio: 1;
+  font-size: calc(var(--size) * 0.55);
+  font-weight: 700;
+  background: var(--hidden);
+  border-radius: 3px;
+}
+
+.square.open {
+  background: var(--open);
 }
