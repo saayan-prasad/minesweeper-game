@@ -68,7 +68,10 @@ export function renderBoard(game) {
     if (cell.revealed) {
       square.classList.add('open');
       if (cell.mine) square.textContent = MINE;
-      else if (cell.adjacent > 0) square.textContent = cell.adjacent;
+      else if (cell.adjacent > 0) {
+        square.textContent = cell.adjacent;
+        square.classList.add(`n${cell.adjacent}`);
+      }
     } else if (cell.flagged) {
       square.classList.add('flagged');
       square.textContent = FLAG;

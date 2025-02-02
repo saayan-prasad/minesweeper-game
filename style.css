@@ -94,3 +94,13 @@ h1 {
   background: var(--open);
   cursor: default;
 }
+
+/* Each count has its own colour, so numbers can be read at a glance. */
+.n1 { color: #6fb1ff; }
+.n2 { color: #6fd08c; }
+.n3 { color: #ff7a6b; }
+.n4 { color: #b99cff; }
+.n5 { color: #ffb347; }
+.n6 { color: #4fd1d9; }
+.n7 { color: #f4f4f4; }
+.n8 { color: #9aa5b8; }
