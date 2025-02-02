@@ -4,6 +4,8 @@
 const boardEl = document.getElementById('board');
 
 const MINE = '💣';
+const FLAG = '🚩';
+const LONG_PRESS_MS = 400;
 
 // Creates one square per cell. Called for every new game, since the size can change.
 export function buildBoard(game) {
@@ -17,6 +19,47 @@ export function buildBoard(game) {
   }
 }
 
+// Left click (or tap) reveals, right click (or a long press on a touch screen) flags.
+// Set up once; the handlers get the index of the square.
+export function attachBoardEvents({ onReveal, onFlag }) {
+  let pressTimer = null;
+  let longPressed = false; // a long press flagged, so swallow the click that follows
+
+  const indexOf = (event) => {
+    const square = event.target.closest('.square');
+    return square ? Number(square.dataset.index) : null;
+  };
+
+  boardEl.addEventListener('click', (event) => {
+    const index = indexOf(event);
+    if (longPressed) longPressed = false;
+    else if (index !== null) onReveal(index);
+  });
+
+  boardEl.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+    const index = indexOf(event);
+    // Some phones also fire contextmenu on a long press: don't flag twice.
+    if (index === null || longPressed) return;
+    clearTimeout(pressTimer);
+    onFlag(index);
+  });
+
+  boardEl.addEventListener('pointerdown', (event) => {
+    longPressed = false;
+    if (event.pointerType !== 'touch') return;
+    const index = indexOf(event);
+    if (index === null) return;
+    pressTimer = setTimeout(() => {
+      longPressed = true;
+      onFlag(index);
+    }, LONG_PRESS_MS);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+    boardEl.addEventListener(type, () => clearTimeout(pressTimer));
+  }
+}
+
 export function renderBoard(game) {
   game.cells.forEach((cell, index) => {
     const square = boardEl.children[index];
@@ -26,6 +69,9 @@ export function renderBoard(game) {
       square.classList.add('open');
       if (cell.mine) square.textContent = MINE;
       else if (cell.adjacent > 0) square.textContent = cell.adjacent;
+    } else if (cell.flagged) {
+      square.classList.add('flagged');
+      square.textContent = FLAG;
     }
     square.setAttribute('aria-label', `${squareName(game, index)}: ${describe(cell)}`);
   });
@@ -37,7 +83,7 @@ function squareName(game, index) {
 }
 
 function describe(cell) {
-  if (!cell.revealed) return 'hidden';
+  if (!cell.revealed) return cell.flagged ? 'flagged' : 'hidden';
   if (cell.mine) return 'mine';
   return cell.adjacent > 0 ? String(cell.adjacent) : 'empty';
 }

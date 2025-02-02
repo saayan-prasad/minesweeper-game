@@ -61,6 +61,11 @@ h1 {
   padding: 2px;
   background: var(--grid);
   border-radius: 6px;
+  /* No text selection, magnifier or callout menu when long-pressing on phones. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 .square {
@@ -73,8 +78,19 @@ h1 {
   font-weight: 700;
   background: var(--hidden);
   border-radius: 3px;
+  cursor: pointer;
+}
+
+.square:not(.open):hover {
+  background: var(--hidden-hover);
+}
+
+.square:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .square.open {
   background: var(--open);
+  cursor: default;
 }
