@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chord, createGame, layMines, neighbours, placeMines, reveal, toggleFlag } from '../src/game.js';
+import { chord, createGame, layMines, minesLeft, neighbours, placeMines, reveal, toggleFlag } from '../src/game.js';
 
 // Which squares are revealed, as rows of 'o' (open) and '.' (hidden).
 function opened(game) {
@@ -223,4 +223,13 @@ test('chording a hidden or empty square does nothing', () => {
   assert.equal(chord(game, 7), game);
   const opened = reveal(game, 24);
   assert.equal(chord(opened, 24), opened);
+});
+
+test('the mine counter is mines minus flags, and can go negative', () => {
+  let game = gameFrom(TWO_CORNERS);
+  assert.equal(minesLeft(game), 2);
+  game = toggleFlag(game, 0);
+  assert.equal(minesLeft(game), 1);
+  game = toggleFlag(toggleFlag(game, 3), 7);
+  assert.equal(minesLeft(game), -1);
 });

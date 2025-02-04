@@ -118,3 +118,9 @@ export function toggleFlag(game, index) {
   cells[index] = { ...cell, flagged: !cell.flagged };
   return { ...game, cells };
 }
+
+// Mines minus flags placed: what the mine counter shows. Can go below zero
+// if more squares are flagged than there are mines.
+export function minesLeft(game) {
+  return game.mineCount - game.cells.filter((cell) => cell.flagged).length;
+}

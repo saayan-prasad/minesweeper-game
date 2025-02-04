@@ -45,6 +45,23 @@ h1 {
   max-width: 100%;
 }
 
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.counter {
+  min-width: 4.5em;
+  padding: 6px 10px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--panel);
+  border-radius: 8px;
+}
+
 /* Big boards scroll sideways on narrow screens instead of shrinking to nothing. */
 .board-wrap {
   max-width: calc(100vw - 24px);

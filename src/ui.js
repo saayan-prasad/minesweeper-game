@@ -1,7 +1,10 @@
 // Drawing the game on the page. These functions read the game and update
 // the page; they never change the game itself.
 
+import { minesLeft } from './game.js';
+
 const boardEl = document.getElementById('board');
+const minesLeftEl = document.getElementById('mines-left');
 
 const MINE = '💣';
 const FLAG = '🚩';
@@ -89,4 +92,8 @@ function describe(cell) {
   if (!cell.revealed) return cell.flagged ? 'flagged' : 'hidden';
   if (cell.mine) return 'mine';
   return cell.adjacent > 0 ? String(cell.adjacent) : 'empty';
+}
+
+export function renderMinesLeft(game) {
+  minesLeftEl.textContent = `${FLAG} ${minesLeft(game)}`;
 }
