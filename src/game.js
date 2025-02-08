@@ -86,11 +86,14 @@ export function chord(game, index) {
   return checkForWin(openSquares(game, around));
 }
 
-// The game is won when the only hidden squares left are the mines.
+// The game is won when the only hidden squares left are the mines,
+// which then all get flagged.
 function checkForWin(game) {
   if (game.state !== 'playing') return game;
   const hidden = game.cells.filter((cell) => !cell.revealed).length;
-  return hidden === game.mineCount ? { ...game, state: 'won' } : game;
+  if (hidden !== game.mineCount) return game;
+  const cells = game.cells.map((cell) => (cell.mine ? { ...cell, flagged: true } : cell));
+  return { ...game, cells, state: 'won' };
 }
 
 // Opens the given squares. A square with no mines around it also opens its

@@ -112,6 +112,22 @@ h1 {
   cursor: default;
 }
 
+.board.over .square {
+  cursor: default;
+}
+
+.board.over .square:not(.open):hover {
+  background: var(--hidden);
+}
+
+.square.exploded {
+  background: #c4413a;
+}
+
+.square.wrong {
+  background: #3a2d36;
+}
+
 /* Each count has its own colour, so numbers can be read at a glance. */
 .n1 { color: #6fb1ff; }
 .n2 { color: #6fd08c; }

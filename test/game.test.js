@@ -180,10 +180,11 @@ test('revealing every safe square wins', () => {
   assert.equal(game.state, 'won');
 });
 
-test('flags are not needed to win', () => {
+test('flags are not needed to win, and every mine is flagged once you do', () => {
   const game = reveal(gameFrom(['.....', '.....', '.....', '.....', '....*']), 0);
   assert.equal(game.state, 'won');
-  assert.equal(game.cells[24].flagged, false);
+  assert.equal(game.cells[24].flagged, true);
+  assert.equal(minesLeft(game), 0);
 });
 
 test('nothing changes after a win', () => {

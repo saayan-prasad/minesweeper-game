@@ -8,6 +8,7 @@ const minesLeftEl = document.getElementById('mines-left');
 
 const MINE = '💣';
 const FLAG = '🚩';
+const WRONG_FLAG = '❌';
 const LONG_PRESS_MS = 400;
 
 // Creates one square per cell. Called for every new game, since the size can change.
@@ -63,12 +64,23 @@ export function attachBoardEvents({ onReveal, onFlag }) {
   }
 }
 
+// After a loss every mine is shown, the one that went off is highlighted
+// and flags on squares without a mine are crossed out.
 export function renderBoard(game) {
+  const lost = game.state === 'lost';
+  boardEl.classList.toggle('over', game.state === 'won' || lost);
   game.cells.forEach((cell, index) => {
     const square = boardEl.children[index];
     square.className = 'square';
     square.textContent = '';
-    if (cell.revealed) {
+    if (index === game.exploded) square.classList.add('exploded');
+    if (lost && cell.flagged && !cell.mine) {
+      square.classList.add('wrong');
+      square.textContent = WRONG_FLAG;
+    } else if (lost && cell.mine && !cell.flagged) {
+      square.classList.add('open');
+      square.textContent = MINE;
+    } else if (cell.revealed) {
       square.classList.add('open');
       if (cell.mine) square.textContent = MINE;
       else if (cell.adjacent > 0) {
@@ -79,7 +91,7 @@ export function renderBoard(game) {
       square.classList.add('flagged');
       square.textContent = FLAG;
     }
-    square.setAttribute('aria-label', `${squareName(game, index)}: ${describe(cell)}`);
+    square.setAttribute('aria-label', `${squareName(game, index)}: ${describe(cell, lost)}`);
   });
 }
 
@@ -88,7 +100,9 @@ function squareName(game, index) {
   return `row ${Math.floor(index / game.width) + 1}, column ${(index % game.width) + 1}`;
 }
 
-function describe(cell) {
+function describe(cell, lost) {
+  if (lost && cell.flagged && !cell.mine) return 'wrongly flagged';
+  if (lost && cell.mine && !cell.flagged) return 'mine';
   if (!cell.revealed) return cell.flagged ? 'flagged' : 'hidden';
   if (cell.mine) return 'mine';
   return cell.adjacent > 0 ? String(cell.adjacent) : 'empty';
