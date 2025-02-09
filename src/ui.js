@@ -5,6 +5,7 @@ import { minesLeft } from './game.js';
 
 const boardEl = document.getElementById('board');
 const minesLeftEl = document.getElementById('mines-left');
+const statusEl = document.getElementById('status');
 
 const MINE = '💣';
 const FLAG = '🚩';
@@ -110,4 +111,22 @@ function describe(cell, lost) {
 
 export function renderMinesLeft(game) {
   minesLeftEl.textContent = `${FLAG} ${minesLeft(game)}`;
+}
+
+export function statusText(game) {
+  switch (game.state) {
+    case 'ready':
+      return 'Click any square to start. The first click is always safe.';
+    case 'won':
+      return 'You cleared the minefield!';
+    case 'lost':
+      return 'Boom! You hit a mine.';
+    default:
+      return 'Right-click or long-press a square to flag a mine.';
+  }
+}
+
+export function renderStatus(game) {
+  statusEl.textContent = statusText(game);
+  statusEl.dataset.state = game.state;
 }

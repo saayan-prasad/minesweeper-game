@@ -1,9 +1,9 @@
 // Entry point: wires the game rules to the page.
 
 import { chord, createGame, reveal, toggleFlag } from './game.js';
-import { attachBoardEvents, buildBoard, renderBoard, renderMinesLeft } from './ui.js';
+import { attachBoardEvents, buildBoard, renderBoard, renderMinesLeft, renderStatus } from './ui.js';
 
-let game = createGame(9, 9, 10);
+let game;
 
 // Clicking a hidden square reveals it; clicking a revealed number chords.
 function onReveal(index) {
@@ -16,11 +16,18 @@ function onFlag(index) {
   render();
 }
 
+function newGame() {
+  game = createGame(9, 9, 10);
+  buildBoard(game);
+  render();
+}
+
 function render() {
   renderBoard(game);
   renderMinesLeft(game);
+  renderStatus(game);
 }
 
 attachBoardEvents({ onReveal, onFlag });
-buildBoard(game);
-render();
+document.getElementById('new-game').addEventListener('click', newGame);
+newGame();
