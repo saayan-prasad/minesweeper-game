@@ -52,6 +52,11 @@ h1 {
   gap: 12px;
 }
 
+.bar-buttons {
+  display: flex;
+  gap: 8px;
+}
+
 .counter {
   min-width: 4.5em;
   padding: 6px 10px;
@@ -167,4 +172,57 @@ button:hover {
 .status[data-state="lost"] {
   color: #ff7a6b;
   font-weight: 600;
+}
+
+dialog {
+  width: min(90vw, 380px);
+  padding: 20px 24px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid #3c4659;
+  border-radius: 12px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+dialog h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+
+fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 10px 14px 14px;
+  border: 1px solid #3c4659;
+  border-radius: 8px;
+}
+
+legend {
+  padding: 0 6px;
+  color: var(--muted);
+}
+
+fieldset small {
+  color: var(--muted);
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+button.primary {
+  color: #1b2230;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+button.primary:hover {
+  background: #f6d27a;
 }

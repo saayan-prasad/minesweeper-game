@@ -1,7 +1,7 @@
 // Drawing the game on the page. These functions read the game and update
 // the page; they never change the game itself.
 
-import { minesLeft } from './game.js';
+import { DIFFICULTIES, minesLeft } from './game.js';
 
 const boardEl = document.getElementById('board');
 const minesLeftEl = document.getElementById('mines-left');
@@ -129,4 +129,9 @@ export function statusText(game) {
 export function renderStatus(game) {
   statusEl.textContent = statusText(game);
   statusEl.dataset.state = game.state;
+}
+
+// Reads the difficulty form as { width, height, mines }.
+export function readSettings(form) {
+  return DIFFICULTIES[new FormData(form).get('level')] ?? DIFFICULTIES.beginner;
 }

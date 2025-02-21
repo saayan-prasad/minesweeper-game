@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chord, createGame, layMines, minesLeft, neighbours, placeMines, reveal, toggleFlag } from '../src/game.js';
+import { DIFFICULTIES, chord, createGame, layMines, minesLeft, neighbours, placeMines, reveal, toggleFlag } from '../src/game.js';
 
 // Which squares are revealed, as rows of 'o' (open) and '.' (hidden).
 function opened(game) {
@@ -233,4 +233,14 @@ test('the mine counter is mines minus flags, and can go negative', () => {
   assert.equal(minesLeft(game), 1);
   game = toggleFlag(toggleFlag(game, 3), 7);
   assert.equal(minesLeft(game), -1);
+});
+
+test('every standard difficulty can be played from any first click', () => {
+  for (const { width, height, mines } of Object.values(DIFFICULTIES)) {
+    for (const first of [0, width - 1, Math.floor((width * height) / 2), width * height - 1]) {
+      const game = reveal(createGame(width, height, mines), first, seededRandom(first + 1));
+      assert.equal(game.cells.filter((cell) => cell.mine).length, mines);
+      assert.notEqual(game.state, 'lost');
+    }
+  }
 });

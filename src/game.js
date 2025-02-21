@@ -1,5 +1,12 @@
 // Minesweeper rules. Nothing here touches the page, so it can be tested with `node --test`.
 
+// The standard board sizes.
+export const DIFFICULTIES = {
+  beginner: { width: 9, height: 9, mines: 10 },
+  intermediate: { width: 16, height: 16, mines: 40 },
+  expert: { width: 30, height: 16, mines: 99 },
+};
+
 // A game is a plain object. Every action returns a new one and never changes the old one.
 //   width, height: the size of the board
 //   mineCount:     how many mines it hides

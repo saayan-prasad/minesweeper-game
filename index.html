@@ -13,7 +13,10 @@
     <div class="game">
       <div class="bar">
         <span class="counter" id="mines-left" title="Mines left">0</span>
-        <button type="button" id="new-game">New game</button>
+        <div class="bar-buttons">
+          <button type="button" id="new-game">New game</button>
+          <button type="button" id="difficulty">Difficulty…</button>
+        </div>
       </div>
       <div class="board-wrap">
         <div class="board" id="board" aria-label="Minefield"></div>
@@ -21,5 +24,21 @@
     </div>
     <p class="status" id="status" aria-live="polite"></p>
   </main>
+
+  <dialog id="difficulty-dialog">
+    <form method="dialog" id="difficulty-form">
+      <h2>Difficulty</h2>
+      <fieldset>
+        <legend>Board</legend>
+        <label><input type="radio" name="level" value="beginner" checked> Beginner <small>9 × 9, 10 mines</small></label>
+        <label><input type="radio" name="level" value="intermediate"> Intermediate <small>16 × 16, 40 mines</small></label>
+        <label><input type="radio" name="level" value="expert"> Expert <small>30 × 16, 99 mines</small></label>
+      </fieldset>
+      <div class="dialog-buttons">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="start" class="primary">Start</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

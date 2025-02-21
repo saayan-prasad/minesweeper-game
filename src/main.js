@@ -1,8 +1,12 @@
 // Entry point: wires the game rules to the page.
 
-import { chord, createGame, reveal, toggleFlag } from './game.js';
-import { attachBoardEvents, buildBoard, renderBoard, renderMinesLeft, renderStatus } from './ui.js';
+import { DIFFICULTIES, chord, createGame, reveal, toggleFlag } from './game.js';
+import { attachBoardEvents, buildBoard, readSettings, renderBoard, renderMinesLeft, renderStatus } from './ui.js';
 
+const difficultyDialog = document.getElementById('difficulty-dialog');
+const difficultyForm = document.getElementById('difficulty-form');
+
+let settings = DIFFICULTIES.beginner;
 let game;
 
 // Clicking a hidden square reveals it; clicking a revealed number chords.
@@ -17,7 +21,7 @@ function onFlag(index) {
 }
 
 function newGame() {
-  game = createGame(9, 9, 10);
+  game = createGame(settings.width, settings.height, settings.mines);
   buildBoard(game);
   render();
 }
@@ -30,4 +34,11 @@ function render() {
 
 attachBoardEvents({ onReveal, onFlag });
 document.getElementById('new-game').addEventListener('click', newGame);
+document.getElementById('difficulty').addEventListener('click', () => difficultyDialog.showModal());
+difficultyForm.addEventListener('submit', (event) => {
+  // The dialog closes by itself; only Start changes the board.
+  if (event.submitter?.value !== 'start') return;
+  settings = readSettings(difficultyForm);
+  newGame();
+});
 newGame();
