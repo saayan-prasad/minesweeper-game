@@ -1,6 +1,6 @@
 // Entry point: wires the game rules to the page.
 
-import { DIFFICULTIES, chord, createGame, reveal, toggleFlag } from './game.js';
+import { DIFFICULTIES, chord, createGame, maxMines, reveal, toggleFlag } from './game.js';
 import { attachBoardEvents, buildBoard, readSettings, renderBoard, renderMinesLeft, renderStatus } from './ui.js';
 
 const difficultyDialog = document.getElementById('difficulty-dialog');
@@ -41,4 +41,18 @@ difficultyForm.addEventListener('submit', (event) => {
   settings = readSettings(difficultyForm);
   newGame();
 });
+
+// Editing a custom size selects Custom, and the mine limit follows the size.
+const { width: widthInput, height: heightInput, mines: minesInput } = difficultyForm.elements;
+for (const input of [widthInput, heightInput, minesInput]) {
+  input.addEventListener('focus', () => {
+    difficultyForm.querySelector('input[name="level"][value="custom"]').checked = true;
+  });
+}
+for (const input of [widthInput, heightInput]) {
+  input.addEventListener('input', () => {
+    minesInput.max = maxMines(Number(widthInput.value), Number(heightInput.value)) || 1;
+  });
+}
+
 newGame();

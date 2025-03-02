@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DIFFICULTIES, chord, createGame, layMines, minesLeft, neighbours, placeMines, reveal, toggleFlag } from '../src/game.js';
+import { DIFFICULTIES, LIMITS, chord, createGame, layMines, maxMines, minesLeft, neighbours, placeMines, reveal, toggleFlag } from '../src/game.js';
 
 // Which squares are revealed, as rows of 'o' (open) and '.' (hidden).
 function opened(game) {
@@ -243,4 +243,26 @@ test('every standard difficulty can be played from any first click', () => {
       assert.notEqual(game.state, 'lost');
     }
   }
+});
+
+test('boards must be between 5x5 and 30x24', () => {
+  assert.doesNotThrow(() => createGame(LIMITS.minWidth, LIMITS.minHeight, 1));
+  assert.doesNotThrow(() => createGame(LIMITS.maxWidth, LIMITS.maxHeight, 1));
+  for (const [width, height] of [[4, 9], [31, 9], [9, 4], [9, 25], [9.5, 9], [NaN, 9], [9, Infinity]]) {
+    assert.throws(() => createGame(width, height, 1), RangeError, `${width} x ${height}`);
+  }
+});
+
+test('a board needs at least one mine and room for a safe first click', () => {
+  assert.equal(maxMines(9, 9), 72);
+  assert.doesNotThrow(() => createGame(9, 9, 72));
+  assert.throws(() => createGame(9, 9, 73), RangeError);
+  assert.throws(() => createGame(9, 9, 0), RangeError);
+  assert.throws(() => createGame(9, 9, 2.5), RangeError);
+});
+
+test('the most crowded board allowed is still playable', () => {
+  const { maxWidth: width, maxHeight: height } = LIMITS;
+  const game = reveal(createGame(width, height, maxMines(width, height)), 0, seededRandom(1));
+  assert.equal(game.state, 'playing');
 });

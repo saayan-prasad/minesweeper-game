@@ -33,6 +33,13 @@
         <label><input type="radio" name="level" value="beginner" checked> Beginner <small>9 × 9, 10 mines</small></label>
         <label><input type="radio" name="level" value="intermediate"> Intermediate <small>16 × 16, 40 mines</small></label>
         <label><input type="radio" name="level" value="expert"> Expert <small>30 × 16, 99 mines</small></label>
+        <label><input type="radio" name="level" value="custom"> Custom</label>
+        <div class="custom">
+          <label>Width <input type="number" name="width" min="5" max="30" step="1" value="20"></label>
+          <label>Height <input type="number" name="height" min="5" max="24" step="1" value="12"></label>
+          <label>Mines <input type="number" name="mines" min="1" max="231" step="1" value="40"></label>
+          <small>5–30 wide, 5–24 tall, and at most all but 9 squares can be mines.</small>
+        </div>
       </fieldset>
       <div class="dialog-buttons">
         <button value="cancel" formnovalidate>Cancel</button>

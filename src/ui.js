@@ -1,7 +1,7 @@
 // Drawing the game on the page. These functions read the game and update
 // the page; they never change the game itself.
 
-import { DIFFICULTIES, minesLeft } from './game.js';
+import { DIFFICULTIES, LIMITS, maxMines, minesLeft } from './game.js';
 
 const boardEl = document.getElementById('board');
 const minesLeftEl = document.getElementById('mines-left');
@@ -131,7 +131,19 @@ export function renderStatus(game) {
   statusEl.dataset.state = game.state;
 }
 
-// Reads the difficulty form as { width, height, mines }.
+// Reads the difficulty form as { width, height, mines }. Custom sizes are
+// pulled back inside the limits, whatever was typed.
 export function readSettings(form) {
-  return DIFFICULTIES[new FormData(form).get('level')] ?? DIFFICULTIES.beginner;
+  const data = new FormData(form);
+  const level = data.get('level');
+  if (level !== 'custom') return DIFFICULTIES[level] ?? DIFFICULTIES.beginner;
+  const width = clamp(data.get('width'), LIMITS.minWidth, LIMITS.maxWidth);
+  const height = clamp(data.get('height'), LIMITS.minHeight, LIMITS.maxHeight);
+  const mines = clamp(data.get('mines'), LIMITS.minMines, maxMines(width, height));
+  return { width, height, mines };
+}
+
+function clamp(text, min, max) {
+  const value = Math.round(Number(text));
+  return Number.isFinite(value) && text !== '' ? Math.min(max, Math.max(min, value)) : min;
 }

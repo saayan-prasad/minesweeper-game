@@ -1,5 +1,27 @@
 // Minesweeper rules. Nothing here touches the page, so it can be tested with `node --test`.
 
+// Every board, custom ones included, must fit these limits: big enough to play,
+// small enough to draw, and with room for the first click's safe area.
+export const LIMITS = { minWidth: 5, maxWidth: 30, minHeight: 5, maxHeight: 24, minMines: 1 };
+
+export function maxMines(width, height) {
+  return width * height - 9;
+}
+
+// Throws a RangeError if a board's size or mine count is outside the limits.
+export function checkSize(width, height, mines) {
+  const within = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+  if (!within(width, LIMITS.minWidth, LIMITS.maxWidth)) {
+    throw new RangeError(`Width must be a whole number from ${LIMITS.minWidth} to ${LIMITS.maxWidth}`);
+  }
+  if (!within(height, LIMITS.minHeight, LIMITS.maxHeight)) {
+    throw new RangeError(`Height must be a whole number from ${LIMITS.minHeight} to ${LIMITS.maxHeight}`);
+  }
+  if (!within(mines, LIMITS.minMines, maxMines(width, height))) {
+    throw new RangeError(`Mines must be a whole number from ${LIMITS.minMines} to ${maxMines(width, height)}`);
+  }
+}
+
 // The standard board sizes.
 export const DIFFICULTIES = {
   beginner: { width: 9, height: 9, mines: 10 },
@@ -17,6 +39,7 @@ export const DIFFICULTIES = {
 //                  safe square is revealed or 'lost' once a mine is hit
 //   exploded:      index of the mine that was hit, or null
 export function createGame(width, height, mineCount) {
+  checkSize(width, height, mineCount);
   const cells = Array.from({ length: width * height }, () => ({
     mine: false,
     adjacent: 0,
