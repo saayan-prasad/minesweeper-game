@@ -2,10 +2,12 @@
 // the page; they never change the game itself.
 
 import { DIFFICULTIES, LIMITS, maxMines, minesLeft } from './game.js';
+import { formatSeconds } from './timer.js';
 
 const boardEl = document.getElementById('board');
 const minesLeftEl = document.getElementById('mines-left');
 const statusEl = document.getElementById('status');
+const timerEl = document.getElementById('timer');
 
 const MINE = '💣';
 const FLAG = '🚩';
@@ -113,12 +115,12 @@ export function renderMinesLeft(game) {
   minesLeftEl.textContent = `${FLAG} ${minesLeft(game)}`;
 }
 
-export function statusText(game) {
+export function statusText(game, stopwatch) {
   switch (game.state) {
     case 'ready':
       return 'Click any square to start. The first click is always safe.';
     case 'won':
-      return 'You cleared the minefield!';
+      return `You cleared the minefield in ${(stopwatch.elapsedMs() / 1000).toFixed(1)} seconds!`;
     case 'lost':
       return 'Boom! You hit a mine.';
     default:
@@ -126,8 +128,8 @@ export function statusText(game) {
   }
 }
 
-export function renderStatus(game) {
-  statusEl.textContent = statusText(game);
+export function renderStatus(game, stopwatch) {
+  statusEl.textContent = statusText(game, stopwatch);
   statusEl.dataset.state = game.state;
 }
 
@@ -146,4 +148,8 @@ export function readSettings(form) {
 function clamp(text, min, max) {
   const value = Math.round(Number(text));
   return Number.isFinite(value) && text !== '' ? Math.min(max, Math.max(min, value)) : min;
+}
+
+export function renderTimer(stopwatch) {
+  timerEl.textContent = `⏱ ${formatSeconds(stopwatch.elapsedMs())}`;
 }

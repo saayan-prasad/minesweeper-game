@@ -67,6 +67,10 @@ h1 {
   border-radius: 8px;
 }
 
+#timer {
+  text-align: right;
+}
+
 /* Big boards scroll sideways on narrow screens instead of shrinking to nothing. */
 .board-wrap {
   max-width: calc(100vw - 24px);
