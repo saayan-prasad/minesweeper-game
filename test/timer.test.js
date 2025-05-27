@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Stopwatch, formatSeconds } from '../src/timer.js';
+import { Stopwatch, formatTime, formatFinishTime } from '../src/timer.js';
 
 function fakeStopwatch() {
   let time = 0;
@@ -39,10 +39,20 @@ test('starting again does not reset a stopwatch', () => {
   assert.equal(stopwatch.elapsedMs(), 2000);
 });
 
-test('times show as three digits of whole seconds, up to 999', () => {
-  assert.equal(formatSeconds(0), '000');
-  assert.equal(formatSeconds(999), '000');
-  assert.equal(formatSeconds(42_700), '042');
-  assert.equal(formatSeconds(999_999), '999');
-  assert.equal(formatSeconds(5_000_000), '999');
+test('times show as minutes and seconds, up to 99:59', () => {
+  assert.equal(formatTime(0), '0:00');
+  assert.equal(formatTime(999), '0:00');
+  assert.equal(formatTime(42_700), '0:42');
+  assert.equal(formatTime(69_000), '1:09');
+  assert.equal(formatTime(600_000), '10:00');
+  assert.equal(formatTime(5_999_999), '99:59');
+  assert.equal(formatTime(50_000_000), '99:59');
+});
+
+test('finishing times show tenths, in minutes after the first minute', () => {
+  assert.equal(formatFinishTime(0), '0.0 seconds');
+  assert.equal(formatFinishTime(42_380), '42.3 seconds');
+  assert.equal(formatFinishTime(59_990), '59.9 seconds');
+  assert.equal(formatFinishTime(60_000), '1:00.0');
+  assert.equal(formatFinishTime(69_420), '1:09.4');
 });

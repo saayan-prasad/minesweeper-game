@@ -29,7 +29,15 @@ export class Stopwatch {
   }
 }
 
-// Whole seconds as three digits, stopping at 999.
-export function formatSeconds(ms) {
-  return String(Math.min(999, Math.floor(ms / 1000))).padStart(3, '0');
+// Minutes and seconds, like 1:09, stopping at 99:59.
+export function formatTime(ms) {
+  const seconds = Math.min(99 * 60 + 59, Math.floor(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+// A finishing time with tenths: "42.3 seconds" under a minute, "1:09.4" after that.
+export function formatFinishTime(ms) {
+  const tenths = Math.floor(ms / 100);
+  if (tenths < 600) return `${(tenths / 10).toFixed(1)} seconds`;
+  return `${formatTime(ms)}.${tenths % 10}`;
 }

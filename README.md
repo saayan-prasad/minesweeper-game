@@ -16,8 +16,8 @@ Your first click is always safe.
 | Flag or unflag a suspected mine | Right click | Hold for a moment |
 | Reveal all of a number's other neighbours once its mines are flagged | Click the number | Tap the number |
 
-The counter on the left shows mines minus flags, and the timer on the right starts with your first
-click. Hit a mine and every mine is shown, with wrong flags crossed out.
+The counter on the left shows mines minus flags, and the timer on the right (minutes and seconds)
+starts with your first click. Hit a mine and every mine is shown, with wrong flags crossed out.
 
 ## Boards
 

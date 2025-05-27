@@ -2,7 +2,7 @@
 // the page; they never change the game itself.
 
 import { DIFFICULTIES, LIMITS, maxMines, minesLeft } from './game.js';
-import { formatSeconds } from './timer.js';
+import { formatTime, formatFinishTime } from './timer.js';
 
 const boardEl = document.getElementById('board');
 const minesLeftEl = document.getElementById('mines-left');
@@ -120,7 +120,7 @@ export function statusText(game, stopwatch) {
     case 'ready':
       return 'Click any square to start. The first click is always safe.';
     case 'won':
-      return `You cleared the minefield in ${(stopwatch.elapsedMs() / 1000).toFixed(1)} seconds!`;
+      return `You cleared the minefield in ${formatFinishTime(stopwatch.elapsedMs())}!`;
     case 'lost':
       return 'Boom! You hit a mine.';
     default:
@@ -151,5 +151,5 @@ function clamp(text, min, max) {
 }
 
 export function renderTimer(stopwatch) {
-  timerEl.textContent = `⏱ ${formatSeconds(stopwatch.elapsedMs())}`;
+  timerEl.textContent = `⏱ ${formatTime(stopwatch.elapsedMs())}`;
 }
