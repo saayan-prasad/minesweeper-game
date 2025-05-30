@@ -56,3 +56,4 @@ node --test
 | `src/ui.js` | Draws the board, counters and status line, and turns clicks, right clicks and long presses into moves. |
 | `src/main.js` | Connects the rules and the timer to the page. |
 | `test/` | Tests for `game.js` and `timer.js`. |
+| `favicon.svg` | The icon shown in the browser tab. |
