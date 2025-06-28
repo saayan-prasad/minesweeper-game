@@ -17,6 +17,7 @@ const LONG_PRESS_MS = 400;
 // Creates one square per cell. Called for every new game, since the size can change.
 export function buildBoard(game) {
   boardEl.style.setProperty('--cols', game.width);
+  boardEl.style.setProperty('--rows', game.height);
   boardEl.replaceChildren();
   for (let index = 0; index < game.cells.length; index++) {
     const square = document.createElement('button');

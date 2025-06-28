@@ -25,7 +25,7 @@ body {
 }
 
 .app {
-  padding: 24px 12px 40px;
+  padding: 16px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -71,15 +71,19 @@ h1 {
   text-align: right;
 }
 
-/* Big boards scroll sideways on narrow screens instead of shrinking to nothing. */
+/* On a very small screen a big board can still scroll rather than shrink to nothing. */
 .board-wrap {
   max-width: calc(100vw - 24px);
-  overflow-x: auto;
+  overflow: auto;
 }
 
 .board {
-  /* Squares shrink to fit the screen, but stay big enough to tap. */
-  --size: clamp(24px, calc((100vw - 24px) / var(--cols) - 2px), 34px);
+  /* Squares shrink so the whole board fits in the window, across and down.
+     About 180px of height is left for the title, the bar and the status line.
+     They never grow past 34px, and stop shrinking at 16px. */
+  --fit-width: calc((100vw - 28px) / var(--cols) - 2px);
+  --fit-height: calc((100dvh - 180px) / var(--rows) - 2px);
+  --size: clamp(16px, min(var(--fit-width), var(--fit-height)), 34px);
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--size));
   gap: 2px;
